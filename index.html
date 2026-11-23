@@ -373,7 +373,7 @@
   <div class="header">
     <div class="header-eyebrow">Progression</div>
     <div class="header-title">STATISTIQUES</div>
-    <div class="header-sub">Charge · Forme · VFC sur 20 semaines</div>
+    <div class="header-sub">Charge · Forme · VFC sur 40 semaines</div>
   </div>
   <div class="section">
     <div class="section-title">Charge kilométrique</div>
@@ -1266,7 +1266,7 @@ function saveWeek() {
 
 function changeWeek(d) {
   saveWeek();
-  currentWeek = Math.max(1, Math.min(30, currentWeek + d));
+  currentWeek = Math.max(1, Math.min(40, currentWeek + d));
   localStorage.setItem('prepa_current_week', currentWeek);
   document.getElementById('week-label').textContent = 'SEMAINE ' + currentWeek;
   renderAll();
@@ -1313,7 +1313,7 @@ function getActivityForDate(date) {
   const daysSinceStart = Math.floor(diffMs / 86400000);
   const weekIdx = Math.floor(daysSinceStart / 7) + 1;
   const dayIdx = daysSinceStart % 7;
-  if (weekIdx < 1 || weekIdx > 30) return null;
+  if (weekIdx < 1 || weekIdx > 40) return null;
   const wd = data[getKey(weekIdx)];
   if (!wd) return null;
   const seance = wd.seances[dayIdx];
@@ -1343,9 +1343,9 @@ function renderCalendrier() {
   const currentYear = today.getFullYear();
   const dayHeaders = ['L','M','M','J','V','S','D'];
 
-  // Months from April 2026 to November 2026
+  // Months from April 2026 to December 2026
   const months = [];
-  for (let m = 3; m <= 10; m++) { // April (3) to November (10)
+  for (let m = 3; m <= 11; m++) { // April (3) to December (11)
     months.push({ month: m, year: 2026 });
   }
 
@@ -1359,7 +1359,7 @@ function renderCalendrier() {
     monthDiv.dataset.month = month;
 
     // Month name
-    const monthNames = ['','','','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre'];
+    const monthNames = ['Janvier','','','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
     const nameDiv = document.createElement('div');
     nameDiv.className = 'cal-month-name';
     nameDiv.textContent = monthNames[month] + ' ' + year;
@@ -1463,7 +1463,7 @@ function renderRecap() {
   const list = document.getElementById('recap-list');
   list.innerHTML = '';
   let grandTotalKm = 0;
-  for (let w = 1; w <= 30; w++) {
+  for (let w = 1; w <= 40; w++) {
     const wd = data[getKey(w)];
     let kmTotal = 0, alluresFacile = [], alluresIntense = [];
     if (wd) {
@@ -1557,7 +1557,7 @@ const CHART_PX_PER_WEEK = 34; // shared with drawChart's canvas width calc
 function renderStatsPage() {
   const kmData = [];
   const labels = [];
-  for (let w = 1; w <= 30; w++) {
+  for (let w = 1; w <= 40; w++) {
     labels.push(''+w);
     const wd = data[getKey(w)];
     const km = wd ? wd.seances.reduce((total, s, i) => {
@@ -1577,7 +1577,7 @@ function renderStatsPage() {
 
   // VFC chart — échelle 35→65ms
   const vfcData = [];
-  for (let w = 1; w <= 30; w++) {
+  for (let w = 1; w <= 40; w++) {
     const wd = data[getKey(w)];
     const v = wd && wd.vfc ? parseVfc(wd.vfc) : null;
     vfcData.push(v);
@@ -1820,7 +1820,7 @@ function initShareWeekSelect() {
   const sel = document.getElementById('share-week-select');
   if (!sel) return;
   sel.innerHTML = '';
-  for (let w = 1; w <= 30; w++) {
+  for (let w = 1; w <= 40; w++) {
     const opt = document.createElement('option');
     opt.value = w;
     opt.textContent = 'Semaine ' + w;
@@ -2002,10 +2002,10 @@ function updateStorageInfo() {
     size += (localStorage.key(i).length + (localStorage.getItem(localStorage.key(i)) || '').length) * 2;
   }
   const kb = (size / 1024).toFixed(1);
-  const weeksWithData = Array.from({length:30},(_,i)=>i+1).filter(w => data[getKey(w)]).length;
+  const weeksWithData = Array.from({length:40},(_,i)=>i+1).filter(w => data[getKey(w)]).length;
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between"><span>Clés stockées</span><span style="color:#111111;font-weight:500">${keys}</span></div>
-    <div style="display:flex;justify-content:space-between"><span>Semaines remplies</span><span style="color:#111111;font-weight:500">${weeksWithData} / 30</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Semaines remplies</span><span style="color:#111111;font-weight:500">${weeksWithData} / 40</span></div>
     <div style="display:flex;justify-content:space-between"><span>Taille estimée</span><span style="color:#555555;font-weight:500">${kb} Ko</span></div>
     <div style="display:flex;justify-content:space-between"><span>Dernière export</span><span style="color:#666666">voir fichier</span></div>
   `;
@@ -2041,7 +2041,7 @@ window.addEventListener('orientationchange', () => {
 
 load();
 const savedWeek = parseInt(localStorage.getItem('prepa_current_week') || '1');
-if (savedWeek >= 1 && savedWeek <= 30) currentWeek = savedWeek;
+if (savedWeek >= 1 && savedWeek <= 40) currentWeek = savedWeek;
 document.getElementById('week-label').textContent = 'SEMAINE ' + currentWeek;
 renderAll();
 renderRecap();
