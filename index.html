@@ -325,7 +325,7 @@
 
   <div class="block">
     <div class="section-title">Données physiologiques — Dimanche soir</div>
-    <div class="vfc-row">
+    <div class="vfc-row" style="border-bottom:none;">
       <div>
         <div class="vfc-label">VFC</div>
         <div class="vfc-sublabel">Moyenne 7 jours · ms</div>
@@ -333,26 +333,6 @@
       <div style="display:flex;align-items:baseline;gap:4px;">
         <input class="vfc-input" type="text" inputmode="numeric" id="vfc-input" placeholder="—" maxlength="4">
         <span class="vfc-unit">ms</span>
-      </div>
-    </div>
-    <div class="vfc-row">
-      <div>
-        <div class="vfc-label">Score sommeil</div>
-        <div class="vfc-sublabel">Moyenne 7 jours · 0→100</div>
-      </div>
-      <div style="display:flex;align-items:baseline;gap:4px;">
-        <input class="vfc-input" type="text" inputmode="numeric" id="sommeil-input" placeholder="—" maxlength="3">
-        <span class="vfc-unit">/100</span>
-      </div>
-    </div>
-    <div class="vfc-row" style="border-bottom:none;">
-      <div>
-        <div class="vfc-label">RPE sortie longue</div>
-        <div class="vfc-sublabel">Effort perçu · 1→10</div>
-      </div>
-      <div style="display:flex;align-items:baseline;gap:4px;">
-        <input class="vfc-input" type="text" inputmode="numeric" id="rpe-input" placeholder="—" maxlength="2">
-        <span class="vfc-unit">/10</span>
       </div>
     </div>
   </div>
@@ -1230,8 +1210,6 @@ function renderObjective() {
 function renderVfc() {
   const w = getWeek(currentWeek);
   document.getElementById('vfc-input').value = w.vfc || '';
-  document.getElementById('sommeil-input').value = w.sommeil || '';
-  document.getElementById('rpe-input').value = w.rpe || '';
 }
 
 function renderNotes() {
@@ -1245,14 +1223,6 @@ document.getElementById('notes-area').addEventListener('input', function() {
 
 document.getElementById('vfc-input').addEventListener('input', function() {
   getWeek(currentWeek).vfc = this.value;
-});
-
-document.getElementById('sommeil-input').addEventListener('input', function() {
-  getWeek(currentWeek).sommeil = this.value;
-});
-
-document.getElementById('rpe-input').addEventListener('input', function() {
-  getWeek(currentWeek).rpe = this.value;
 });
 
 function saveWeek() {
