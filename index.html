@@ -75,7 +75,6 @@
   /* SEANCE BADGE */
   .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: rgba(0,0,0,0.05); text-transform: uppercase; }
   .badge-run { background: #1A1A1A; color: #FFFFFF; border: 1px solid #1A1A1A; }
-  .badge-intense { background: #1A1A1A; color: #FFFFFF; border: 1px solid #1A1A1A; }
   .badge-renfo { background: #F0EDE8; color: #555555; border: 1px solid #E0DDD8; }
   .badge-stretching { background: #E8F2E8; color: #2D6A2D; border: 1px solid #C5DEC5; }
   .badge-repos { background: #EFF4FB; color: #6B8DB8; border: 1px solid #C8D8EE; }
@@ -625,12 +624,13 @@ function weekTargets(w) {
   return { sess: planRunCount(p), km: Math.round(planTotalKm(p)) };
 }
 
-const SEANCES = ['RUNNING FACILE','RUNNING INTENSE','RENFO','RENFO HAUT','STRETCHING','REPOS','-'];
+const SEANCES = ['RUNNING','RENFO','RENFO HAUT','STRETCHING','REPOS','-'];
 const isRenfoType = s => s === 'RENFO' || s === 'RENFO HAUT';
 
 const SEANCE_ICONS = {
-  'RUNNING FACILE': '🐢',
-  'RUNNING INTENSE': '💥',
+  'RUNNING': '🏃‍♂️',
+  'RUNNING FACILE': '🏃‍♂️',
+  'RUNNING INTENSE': '🏃‍♂️',
   'RENFO': '🦿',
   'RENFO HAUT': '🦾',
   'STRETCHING': '🧘‍♂️',
@@ -639,9 +639,9 @@ const SEANCE_ICONS = {
 };
 
 // Libellés affichés — les valeurs internes ('RENFO', 'REPOS'…) restent identiques pour les données déjà enregistrées
-const SEANCE_LABELS = { 'RUNNING FACILE': 'RUN FACILE', 'RUNNING INTENSE': 'RUN INTENSE', 'RENFO HAUT': 'RENFO', 'REPOS': 'RÉCUP' };
+const SEANCE_LABELS = { 'RUNNING': 'RUNNING', 'RUNNING FACILE': 'RUNNING', 'RUNNING INTENSE': 'RUNNING', 'RENFO HAUT': 'RENFO', 'REPOS': 'RÉCUP' };
 // Noms complets, affichés dans le menu de choix
-const SEANCE_LONG = { 'RUNNING FACILE': 'Run facile', 'RUNNING INTENSE': 'Run intense', 'RENFO': 'Renfo bas du corps', 'RENFO HAUT': 'Renfo haut du corps', 'STRETCHING': 'Stretching', 'REPOS': 'Récupération', '-': 'Retirer' };
+const SEANCE_LONG = { 'RUNNING': 'Running', 'RUNNING FACILE': 'Running', 'RUNNING INTENSE': 'Running', 'RENFO': 'Renfo bas du corps', 'RENFO HAUT': 'Renfo haut du corps', 'STRETCHING': 'Stretching', 'REPOS': 'Récupération', '-': 'Retirer' };
 function labelFor(s) { return SEANCE_LABELS[s] || s; }
 function badgeText(s) { const i = SEANCE_ICONS[s]; return (i ? i + ' ' : '') + labelFor(s); }
 let currentWeek = 1;
@@ -653,7 +653,7 @@ function getKey(w) { return 'week_' + w; }
 function planSeance(w, i) {
   const d = planAt(w) && planAt(w).days[i];
   if (!d || d.t === 'rest') return 'REPOS';
-  return d.t === 'easy' ? 'RUNNING FACILE' : 'RUNNING INTENSE';
+  return 'RUNNING';
 }
 function planTerrain(w, i) {
   const d = planAt(w) && planAt(w).days[i];
@@ -720,15 +720,15 @@ function parseVfc(val) {
 }
 
 function isRunning(seance) {
-  return seance === 'RUNNING FACILE' || seance === 'RUNNING INTENSE';
+  // 'RUNNING FACILE' / 'RUNNING INTENSE' : anciennes valeurs, conservées pour les données déjà saisies
+  return seance === 'RUNNING' || seance === 'RUNNING FACILE' || seance === 'RUNNING INTENSE';
 }
 
 function badgeClass(s) {
   if (!s || s === '-') return 'badge-repos';
   if (s === 'REPOS') return 'badge-repos';
   s = s.toUpperCase();
-  if (s === 'RUNNING FACILE') return 'badge-run';
-  if (s === 'RUNNING INTENSE') return 'badge-intense';
+  if (isRunning(s)) return 'badge-run';
   if (s === 'RENFO' || s === 'RENFO HAUT') return 'badge-renfo';
   if (s === 'STRETCHING') return 'badge-stretching';
 
@@ -1897,7 +1897,7 @@ function generateShareCard() {
     const deniv = parseDeniv((wd.denivelés||[])[i]);
     const isVal = isRun ? km > 0 : isRenfo ? wd.checked[i] : false;
     let badgeHtml = '';
-    if (isRun) badgeHtml = `<span class="sc-badge sc-badge-run">${s.s1 === 'RUNNING FACILE' ? 'R.FACILE' : 'R.INTENSE'}</span>`;
+    if (isRun) badgeHtml = `<span class="sc-badge sc-badge-run">RUNNING</span>`;
     else if (isRenfo) badgeHtml = `<span class="sc-badge sc-badge-renfo">${s.s1 === 'RENFO HAUT' ? 'RENFO HAUT' : 'RENFO BAS'}</span>`;
     else if (isStretching) badgeHtml = `<span class="sc-badge sc-badge-renfo">STRETCHING</span>`;
     else badgeHtml = `<span class="sc-badge sc-badge-repos">RÉCUP</span>`;
@@ -1910,7 +1910,7 @@ function generateShareCard() {
     if (isRunning(s.s2)) {
       const km2 = parseKm((wd.distances2||[])[i]);
       const deniv2 = parseDeniv((wd.denivelés2||[])[i]);
-      const badge2 = `<span class="sc-badge sc-badge-run">${s.s2 === 'RUNNING FACILE' ? 'R.FACILE' : 'R.INTENSE'}</span>`;
+      const badge2 = `<span class="sc-badge sc-badge-run">RUNNING</span>`;
       let dataStr2 = '';
       if (km2 > 0) dataStr2 = `${km2.toFixed(1)}km${deniv2 > 0 ? ' · '+deniv2+'m' : ''}`;
       const check2 = km2 > 0 ? ' <span class="sc-check">✓</span>' : '';
